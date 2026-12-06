@@ -17,6 +17,7 @@ export class App {
   protected readonly category = signal('');
   protected readonly status = signal('');
   protected readonly statusOptions = STATUS_OPTIONS;
+  protected readonly draftStatus = signal('');
   protected readonly selectedId = signal<string | null>(null);
   protected readonly selectedAnomaly = computed(() =>
     this.anomalies()?.find((row) => row.anomaly_id === this.selectedId()),
@@ -68,8 +69,9 @@ export class App {
     };
   });
 
-  protected openDetails(dialog: HTMLDialogElement, id: string): void {
-    this.selectedId.set(id);
+  protected openDetails(dialog: HTMLDialogElement, anomaly: Anomaly): void {
+    this.draftStatus.set(anomaly.status);
+    this.selectedId.set(anomaly.anomaly_id);
     dialog.showModal();
   }
 

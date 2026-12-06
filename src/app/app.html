@@ -100,7 +100,7 @@
                   <button
                     type="button"
                     class="invoice-link"
-                    (click)="openDetails(details, anomaly.anomaly_id)"
+                    (click)="openDetails(details, anomaly)"
                   >
                     {{ anomaly.invoice_ref }}
                   </button>
@@ -167,19 +167,22 @@
       </dl>
       <div class="filter-field">
         <label for="detail-status">Statut</label>
-        <select
-          #detailStatus
-          id="detail-status"
-          (change)="updateStatus(anomaly, detailStatus.value)"
-        >
+        <select #detailStatus id="detail-status" (change)="draftStatus.set(detailStatus.value)">
           @for (option of statusOptions; track option) {
-            <option [selected]="option === anomaly.status" [value]="option">{{ option }}</option>
+            <option [selected]="option === draftStatus()" [value]="option">{{ option }}</option>
           }
         </select>
       </div>
+      <form method="dialog" class="detail-actions">
+        <button type="submit" class="secondary" autofocus>Fermer</button>
+        <button
+          type="button"
+          [disabled]="draftStatus() === anomaly.status"
+          (click)="updateStatus(anomaly, draftStatus())"
+        >
+          Confirmer
+        </button>
+      </form>
     }
-    <form method="dialog">
-      <button type="submit" autofocus>Fermer</button>
-    </form>
   </dialog>
 </main>

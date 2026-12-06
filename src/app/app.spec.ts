@@ -134,7 +134,7 @@ describe('App', () => {
     expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
-  it('opens details and updates the local status under an active filter', () => {
+  it('applies a status change only after confirmation under an active filter', () => {
     const fixture = TestBed.createComponent(App);
     http.expectOne('anomalies.json').flush({
       anomalies: [
@@ -174,13 +174,30 @@ describe('App', () => {
     expect(dialog.textContent).toContain('Taux de TVA incohérent.');
     expect(dialog.textContent).toContain('VAT_RATE_MISMATCH');
 
-    const status = dialog.querySelector<HTMLSelectElement>('#detail-status')!;
-    expect(status.value).toBe('Ouverte');
-    status.value = 'Résolue';
-    status.dispatchEvent(new Event('change'));
+    const selectResolved = () => {
+      const status = dialog.querySelector<HTMLSelectElement>('#detail-status')!;
+      const confirm = dialog.querySelector<HTMLButtonElement>('button[type="button"]')!;
+      expect(status.value).toBe('Ouverte');
+      expect(confirm.disabled).toBe(true);
+      status.value = 'Résolue';
+      status.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+      expect(confirm.disabled).toBe(false);
+      expect(page.querySelectorAll('tbody tr')).toHaveLength(1);
+      return confirm;
+    };
+    selectResolved();
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('close'));
     fixture.detectChanges();
 
-    expect(status.value).toBe('Résolue');
+    page.querySelector<HTMLButtonElement>('tbody button')!.click();
+    fixture.detectChanges();
+    const confirm = selectResolved();
+    confirm.click();
+    fixture.detectChanges();
+
+    expect(confirm.disabled).toBe(true);
     expect(page.querySelectorAll('tbody tr')).toHaveLength(0);
     dialog.open = false;
     dialog.dispatchEvent(new Event('close'));
