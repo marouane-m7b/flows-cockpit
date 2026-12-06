@@ -72,7 +72,7 @@
           (change)="status.set(statusSelect.value)"
         >
           <option value="">Tous</option>
-          @for (option of options.status; track option) {
+          @for (option of statusOptions; track option) {
             <option [value]="option">{{ option }}</option>
           }
         </select>
@@ -96,7 +96,15 @@
           <tbody>
             @for (anomaly of matches; track anomaly.anomaly_id) {
               <tr>
-                <th scope="row">{{ anomaly.invoice_ref }}</th>
+                <th scope="row">
+                  <button
+                    type="button"
+                    class="invoice-link"
+                    (click)="openDetails(details, anomaly.anomaly_id)"
+                  >
+                    {{ anomaly.invoice_ref }}
+                  </button>
+                </th>
                 <td>{{ anomaly.supplier }}</td>
                 <td>{{ anomaly.legal_entity }}</td>
                 <td>{{ anomaly.category }}</td>
@@ -119,4 +127,59 @@
   } @else {
     <p role="status">Chargement des anomalies…</p>
   }
+
+  <dialog #details aria-labelledby="details-title" (close)="selectedId.set(null)">
+    <h2 id="details-title">Détail de l’anomalie</h2>
+    @if (selectedAnomaly(); as anomaly) {
+      <p class="detail-reference">{{ anomaly.invoice_ref }} · {{ anomaly.anomaly_id }}</p>
+      <p>{{ anomaly.description }}</p>
+      <dl class="detail-fields">
+        <div>
+          <dt>Fournisseur</dt>
+          <dd>{{ anomaly.supplier }}</dd>
+        </div>
+        <div>
+          <dt>Entité</dt>
+          <dd>{{ anomaly.legal_entity }}</dd>
+        </div>
+        <div>
+          <dt>Date de facture</dt>
+          <dd>
+            <time [attr.datetime]="anomaly.invoice_date">{{ anomaly.invoice_date }}</time>
+          </dd>
+        </div>
+        <div>
+          <dt>Montant HT</dt>
+          <dd>{{ formatAmount(anomaly.amount_ht) }} {{ anomaly.currency }}</dd>
+        </div>
+        <div>
+          <dt>Catégorie</dt>
+          <dd>{{ anomaly.category }}</dd>
+        </div>
+        <div>
+          <dt>Gravité</dt>
+          <dd>{{ anomaly.severity }}</dd>
+        </div>
+        <div>
+          <dt>Règle</dt>
+          <dd>{{ anomaly.rule_code }}</dd>
+        </div>
+      </dl>
+      <div class="filter-field">
+        <label for="detail-status">Statut</label>
+        <select
+          #detailStatus
+          id="detail-status"
+          (change)="updateStatus(anomaly, detailStatus.value)"
+        >
+          @for (option of statusOptions; track option) {
+            <option [selected]="option === anomaly.status" [value]="option">{{ option }}</option>
+          }
+        </select>
+      </div>
+    }
+    <form method="dialog">
+      <button type="submit" autofocus>Fermer</button>
+    </form>
+  </dialog>
 </main>

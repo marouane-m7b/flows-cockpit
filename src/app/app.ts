@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import type { Anomaly, AnomalyDataset } from './anomaly';
+import { STATUS_OPTIONS, type Anomaly, type AnomalyDataset } from './anomaly';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +16,11 @@ export class App {
   protected readonly severity = signal('');
   protected readonly category = signal('');
   protected readonly status = signal('');
+  protected readonly statusOptions = STATUS_OPTIONS;
+  protected readonly selectedId = signal<string | null>(null);
+  protected readonly selectedAnomaly = computed(() =>
+    this.anomalies()?.find((row) => row.anomaly_id === this.selectedId()),
+  );
 
   protected readonly filterOptions = computed(() => {
     const rows = this.anomalies() ?? [];
@@ -24,7 +29,6 @@ export class App {
       category: [...new Set(rows.map((row) => row.category))].sort((a, b) =>
         a.localeCompare(b, 'fr'),
       ),
-      status: ['Ouverte', 'En cours', 'Résolue'] satisfies Anomaly['status'][],
     };
   });
 
@@ -56,18 +60,34 @@ export class App {
       amounts[anomaly.currency] += Math.round(anomaly.amount_ht * 100);
     }
 
-    const format = new Intl.NumberFormat('fr-FR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
-
     return {
       total: rows.length,
       critical,
-      eur: format.format(amounts.EUR / 100),
-      mad: format.format(amounts.MAD / 100),
+      eur: this.formatAmount(amounts.EUR / 100),
+      mad: this.formatAmount(amounts.MAD / 100),
     };
   });
+
+  protected openDetails(dialog: HTMLDialogElement, id: string): void {
+    this.selectedId.set(id);
+    dialog.showModal();
+  }
+
+  protected updateStatus(anomaly: Anomaly, status: string): void {
+    const selectedStatus = STATUS_OPTIONS.find((option) => option === status);
+    if (!selectedStatus || selectedStatus === anomaly.status) return;
+
+    this.anomalies.update(
+      (rows) =>
+        rows?.map((row) =>
+          row.anomaly_id === anomaly.anomaly_id ? { ...row, status: selectedStatus } : row,
+        ) ?? null,
+    );
+  }
+
+  protected formatAmount(amount: number): string {
+    return amountFormatter.format(amount);
+  }
 
   constructor() {
     inject(HttpClient)
@@ -83,3 +103,8 @@ export class App {
 function normalizeSearch(text: string): string {
   return text.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
 }
+
+const amountFormatter = new Intl.NumberFormat('fr-FR', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});

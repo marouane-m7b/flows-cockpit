@@ -134,6 +134,62 @@ describe('App', () => {
     expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
+  it('opens details and updates the local status under an active filter', () => {
+    const fixture = TestBed.createComponent(App);
+    http.expectOne('anomalies.json').flush({
+      anomalies: [
+        {
+          anomaly_id: 'AN-001',
+          invoice_ref: 'FAC-01',
+          invoice_date: '2026-11-03',
+          supplier: 'Atlas',
+          legal_entity: 'FLOWS France SAS',
+          category: 'TVA',
+          severity: 'Critique',
+          status: 'Ouverte',
+          amount_ht: 12500,
+          currency: 'EUR',
+          description: 'Taux de TVA incohérent.',
+          rule_code: 'VAT_RATE_MISMATCH',
+        },
+      ],
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const filter = page.querySelector<HTMLSelectElement>('#anomaly-status')!;
+    filter.value = 'Ouverte';
+    filter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const dialog = page.querySelector<HTMLDialogElement>('dialog')!;
+    // jsdom exposes the dialog element but does not implement its modal methods.
+    dialog.showModal = () => {
+      dialog.open = true;
+    };
+    page.querySelector<HTMLButtonElement>('tbody button')!.click();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('Taux de TVA incohérent.');
+    expect(dialog.textContent).toContain('VAT_RATE_MISMATCH');
+
+    const status = dialog.querySelector<HTMLSelectElement>('#detail-status')!;
+    expect(status.value).toBe('Ouverte');
+    status.value = 'Résolue';
+    status.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(status.value).toBe('Résolue');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(0);
+    dialog.open = false;
+    dialog.dispatchEvent(new Event('close'));
+    filter.value = 'Résolue';
+    filter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(page.querySelector('tbody tr')?.textContent).toContain('Résolue');
+  });
+
   it('shows an error when the dataset cannot be loaded', () => {
     const fixture = TestBed.createComponent(App);
     http.expectOne('anomalies.json').flush(null, { status: 404, statusText: 'Not Found' });

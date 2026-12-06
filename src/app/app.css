@@ -100,3 +100,61 @@ tbody th {
   color: inherit;
   font: inherit;
 }
+
+.invoice-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #244464;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+dialog {
+  box-sizing: border-box;
+  width: min(34rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid #8297aa;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(23 43 64 / 45%);
+}
+
+dialog h2,
+.detail-reference {
+  margin: 0;
+}
+
+.detail-reference,
+.detail-fields dd {
+  font-weight: 600;
+}
+
+.detail-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.detail-fields dd {
+  margin: 0;
+}
+
+dialog form {
+  margin-top: 1rem;
+}
+
+dialog button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #244464;
+  background: #244464;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}

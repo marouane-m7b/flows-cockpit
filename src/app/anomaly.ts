@@ -1,3 +1,5 @@
+export const STATUS_OPTIONS = ['Ouverte', 'En cours', 'Résolue'] as const;
+
 export interface Anomaly {
   anomaly_id: string;
   invoice_ref: string;
@@ -6,7 +8,7 @@ export interface Anomaly {
   supplier: string;
   category: string;
   severity: 'Critique' | 'Élevée' | 'Moyenne' | 'Faible';
-  status: 'Ouverte' | 'En cours' | 'Résolue';
+  status: (typeof STATUS_OPTIONS)[number];
   amount_ht: number;
   currency: 'EUR' | 'MAD';
   description: string;
