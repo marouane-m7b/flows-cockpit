@@ -1,24 +1,58 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [App],
-    })
-      .compileComponents();
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
   });
 
-  it('should create the app', () => {
+  afterEach(() => http.verify());
+
+  it('loads the local dataset and renders the six columns for every anomaly', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    const page = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Chargement');
+    const anomalies = Array.from({ length: 10 }, (_, index) => ({
+      anomaly_id: `AN-${index}`,
+      invoice_ref: `FAC-${index}`,
+      supplier: 'Atlas Fournitures',
+      legal_entity: 'FLOWS France SAS',
+      category: 'TVA',
+      severity: 'Critique',
+      status: 'Ouverte',
+    }));
+    http.expectOne({ method: 'GET', url: 'anomalies.json' }).flush({ anomalies });
+    fixture.detectChanges();
+
+    const rows = page.querySelectorAll<HTMLTableRowElement>('tbody tr');
+    expect(rows).toHaveLength(10);
+    expect(Array.from(rows[0].cells, (cell) => cell.textContent?.trim())).toEqual([
+      'FAC-0',
+      'Atlas Fournitures',
+      'FLOWS France SAS',
+      'TVA',
+      'Critique',
+      'Ouverte',
+    ]);
+    expect(rows[9].textContent).toContain('FAC-9');
   });
 
-  it('should render title', async () => {
+  it('shows an error when the dataset cannot be loaded', () => {
     const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, flows-cockpit');
+    http.expectOne('anomalies.json').flush(null, { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain('Impossible de charger');
   });
 });
