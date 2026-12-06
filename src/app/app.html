@@ -23,14 +23,60 @@
       </div>
     </dl>
 
-    <div class="search">
-      <label for="anomaly-search">Référence facture ou fournisseur</label>
-      <input
-        id="anomaly-search"
-        type="search"
-        [value]="query()"
-        (input)="query.set($event.target.value)"
-      />
+    <div class="filters">
+      <div class="filter-field">
+        <label for="anomaly-search">Référence facture ou fournisseur</label>
+        <input
+          id="anomaly-search"
+          type="search"
+          [value]="query()"
+          (input)="query.set($event.target.value)"
+        />
+      </div>
+
+      @let options = filterOptions();
+      <div class="filter-field">
+        <label for="anomaly-severity">Gravité</label>
+        <select
+          id="anomaly-severity"
+          #severitySelect
+          [value]="severity()"
+          (change)="severity.set(severitySelect.value)"
+        >
+          <option value="">Toutes</option>
+          @for (option of options.severity; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="anomaly-category">Catégorie</label>
+        <select
+          id="anomaly-category"
+          #categorySelect
+          [value]="category()"
+          (change)="category.set(categorySelect.value)"
+        >
+          <option value="">Toutes</option>
+          @for (option of options.category; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-field">
+        <label for="anomaly-status">Statut</label>
+        <select
+          id="anomaly-status"
+          #statusSelect
+          [value]="status()"
+          (change)="status.set(statusSelect.value)"
+        >
+          <option value="">Tous</option>
+          @for (option of options.status; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </div>
     </div>
 
     @let matches = matchingAnomalies();
@@ -63,7 +109,11 @@
       </div>
     } @else {
       <p role="status">
-        {{ rows.length ? 'Aucun résultat pour cette recherche.' : 'Aucune anomalie à afficher.' }}
+        {{
+          rows.length
+            ? 'Aucun résultat pour les critères sélectionnés.'
+            : 'Aucune anomalie à afficher.'
+        }}
       </p>
     }
   } @else {

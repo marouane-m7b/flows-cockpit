@@ -87,6 +87,53 @@ describe('App', () => {
     expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
+  it('applies severity, category, status, and search together', () => {
+    const fixture = TestBed.createComponent(App);
+    const base = {
+      supplier: 'Atlas',
+      severity: 'Critique',
+      category: 'TVA',
+      status: 'Ouverte',
+      amount_ht: 100,
+      currency: 'EUR',
+    };
+    const variants = [
+      {},
+      { severity: 'Faible' },
+      { category: 'Doublon' },
+      { status: 'Résolue' },
+      { supplier: 'Autre' },
+    ];
+    http.expectOne('anomalies.json').flush({
+      anomalies: variants.map((variant, index) => ({
+        ...base,
+        ...variant,
+        anomaly_id: String(index),
+        invoice_ref: `FAC-${index}`,
+      })),
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const setControl = (id: string, value: string, event: string) => {
+      const control = page.querySelector<HTMLInputElement | HTMLSelectElement>(`#anomaly-${id}`)!;
+      control.value = value;
+      control.dispatchEvent(new Event(event));
+      fixture.detectChanges();
+    };
+
+    setControl('severity', 'Critique', 'change');
+    setControl('category', 'TVA', 'change');
+    setControl('status', 'Ouverte', 'change');
+    setControl('search', 'atlas', 'input');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(page.querySelector('tbody th')?.textContent).toContain('FAC-0');
+    expect(page.querySelector('.summary dd')?.textContent).toBe('5');
+
+    setControl('status', '', 'change');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
+  });
+
   it('shows an error when the dataset cannot be loaded', () => {
     const fixture = TestBed.createComponent(App);
     http.expectOne('anomalies.json').flush(null, { status: 404, statusText: 'Not Found' });

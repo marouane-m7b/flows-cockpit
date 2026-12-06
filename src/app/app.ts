@@ -13,14 +13,36 @@ export class App {
   protected readonly loadFailed = signal(false);
 
   protected readonly query = signal('');
+  protected readonly severity = signal('');
+  protected readonly category = signal('');
+  protected readonly status = signal('');
+
+  protected readonly filterOptions = computed(() => {
+    const rows = this.anomalies() ?? [];
+    return {
+      severity: [...new Set(rows.map((row) => row.severity))],
+      category: [...new Set(rows.map((row) => row.category))].sort((a, b) =>
+        a.localeCompare(b, 'fr'),
+      ),
+      status: ['Ouverte', 'En cours', 'Résolue'] satisfies Anomaly['status'][],
+    };
+  });
+
   protected readonly matchingAnomalies = computed(() => {
     const rows = this.anomalies() ?? [];
     const query = normalizeSearch(this.query().trim());
 
+    const severity = this.severity();
+    const category = this.category();
+    const status = this.status();
+
     return rows.filter(
       (row) =>
-        normalizeSearch(row.invoice_ref).includes(query) ||
-        normalizeSearch(row.supplier).includes(query),
+        (!severity || row.severity === severity) &&
+        (!category || row.category === category) &&
+        (!status || row.status === status) &&
+        (normalizeSearch(row.invoice_ref).includes(query) ||
+          normalizeSearch(row.supplier).includes(query)),
     );
   });
 
