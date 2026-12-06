@@ -36,8 +36,9 @@ describe('App', () => {
     http.expectOne({ method: 'GET', url: 'anomalies.json' }).flush({ anomalies });
     fixture.detectChanges();
 
-    const metrics = Array.from(page.querySelectorAll('.summary dd:not(.amounts), .summary .amounts span'), (value) =>
-      value.textContent.replace(/\s+/g, ' ').trim(),
+    const metrics = Array.from(
+      page.querySelectorAll('.summary dd:not(.amounts), .summary .amounts span'),
+      (value) => value.textContent.replace(/\s+/g, ' ').trim(),
     );
     expect(metrics).toEqual(['10', '2', '21,00 EUR', '75,00 MAD']);
 
@@ -52,6 +53,38 @@ describe('App', () => {
       'Ouverte',
     ]);
     expect(rows[9].textContent).toContain('FAC-9');
+  });
+
+  it('searches by invoice or supplier and restores all rows when cleared', () => {
+    const fixture = TestBed.createComponent(App);
+    http.expectOne('anomalies.json').flush({
+      anomalies: [
+        { anomaly_id: '1', invoice_ref: 'FAC-01', supplier: 'Bâtiment Al Amal' },
+        { anomaly_id: '2', invoice_ref: 'FAC-02', supplier: 'Atlas Fournitures' },
+      ],
+    });
+    fixture.detectChanges();
+
+    const page = fixture.nativeElement as HTMLElement;
+    const input = page.querySelector<HTMLInputElement>('#anomaly-search')!;
+    const search = (query: string) => {
+      input.value = query;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    search(' BATIMENT ');
+    expect(page.querySelector('tbody')?.textContent).toContain('FAC-01');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(1);
+
+    search('fac-02');
+    expect(page.querySelector('tbody')?.textContent).toContain('Atlas Fournitures');
+
+    search('slum');
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('Aucun résultat');
+
+    search('');
+    expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
   it('shows an error when the dataset cannot be loaded', () => {

@@ -78,3 +78,19 @@ tbody th {
   gap: 0.25rem 1rem;
   font-size: 1.125rem;
 }
+
+.search {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 26rem;
+  margin-bottom: 1rem;
+}
+
+.search input {
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #8297aa;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}

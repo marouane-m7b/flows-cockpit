@@ -23,7 +23,18 @@
       </div>
     </dl>
 
-    @if (rows.length) {
+    <div class="search">
+      <label for="anomaly-search">Référence facture ou fournisseur</label>
+      <input
+        id="anomaly-search"
+        type="search"
+        [value]="query()"
+        (input)="query.set($event.target.value)"
+      />
+    </div>
+
+    @let matches = matchingAnomalies();
+    @if (matches.length) {
       <div class="table-scroll" role="region" aria-labelledby="anomalies-title" tabindex="0">
         <table aria-labelledby="anomalies-title">
           <thead>
@@ -37,7 +48,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (anomaly of rows; track anomaly.anomaly_id) {
+            @for (anomaly of matches; track anomaly.anomaly_id) {
               <tr>
                 <th scope="row">{{ anomaly.invoice_ref }}</th>
                 <td>{{ anomaly.supplier }}</td>
@@ -51,7 +62,9 @@
         </table>
       </div>
     } @else {
-      <p>Aucune anomalie à afficher.</p>
+      <p role="status">
+        {{ rows.length ? 'Aucun résultat pour cette recherche.' : 'Aucune anomalie à afficher.' }}
+      </p>
     }
   } @else {
     <p role="status">Chargement des anomalies…</p>

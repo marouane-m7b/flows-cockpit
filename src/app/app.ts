@@ -12,6 +12,17 @@ export class App {
   protected readonly anomalies = signal<Anomaly[] | null>(null);
   protected readonly loadFailed = signal(false);
 
+  protected readonly query = signal('');
+  protected readonly matchingAnomalies = computed(() => {
+    const rows = this.anomalies() ?? [];
+    const query = normalizeSearch(this.query().trim());
+
+    return rows.filter(
+      (row) =>
+        normalizeSearch(row.invoice_ref).includes(query) ||
+        normalizeSearch(row.supplier).includes(query),
+    );
+  });
 
   protected readonly summary = computed(() => {
     const rows = this.anomalies() ?? [];
@@ -45,4 +56,8 @@ export class App {
         error: () => this.loadFailed.set(true),
       });
   }
+}
+
+function normalizeSearch(text: string): string {
+  return text.toLocaleLowerCase('fr').normalize('NFD').replace(/\p{M}/gu, '');
 }
