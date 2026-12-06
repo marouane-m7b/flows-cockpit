@@ -4,6 +4,25 @@
   @if (loadFailed()) {
     <p role="alert">Impossible de charger les anomalies. Actualisez la page pour réessayer.</p>
   } @else if (anomalies(); as rows) {
+    @let metrics = summary();
+    <dl class="summary" aria-label="Indicateurs des anomalies">
+      <div>
+        <dt>Total des anomalies</dt>
+        <dd>{{ metrics.total }}</dd>
+      </div>
+      <div>
+        <dt>Anomalies critiques</dt>
+        <dd class="critical">{{ metrics.critical }}</dd>
+      </div>
+      <div>
+        <dt>Montants HT concernés</dt>
+        <dd class="amounts">
+          <span>{{ metrics.eur }} EUR</span>
+          <span>{{ metrics.mad }} MAD</span>
+        </dd>
+      </div>
+    </dl>
+
     @if (rows.length) {
       <div class="table-scroll" role="region" aria-labelledby="anomalies-title" tabindex="0">
         <table aria-labelledby="anomalies-title">

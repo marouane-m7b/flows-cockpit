@@ -51,3 +51,30 @@ tbody th {
   color: #9b2825;
   font-weight: 700;
 }
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
+}
+
+.summary > div {
+  padding: 0.75rem 1rem;
+  border: 1px solid #cbd5df;
+  background: #fff;
+}
+
+.summary dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary .amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 1.125rem;
+}

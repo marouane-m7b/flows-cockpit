@@ -28,11 +28,18 @@ describe('App', () => {
       supplier: 'Atlas Fournitures',
       legal_entity: 'FLOWS France SAS',
       category: 'TVA',
-      severity: 'Critique',
+      severity: index < 2 ? 'Critique' : 'Moyenne',
+      amount_ht: index < 4 ? 5.25 : 12.5,
+      currency: index < 4 ? 'EUR' : 'MAD',
       status: 'Ouverte',
     }));
     http.expectOne({ method: 'GET', url: 'anomalies.json' }).flush({ anomalies });
     fixture.detectChanges();
+
+    const metrics = Array.from(page.querySelectorAll('.summary dd:not(.amounts), .summary .amounts span'), (value) =>
+      value.textContent.replace(/\s+/g, ' ').trim(),
+    );
+    expect(metrics).toEqual(['10', '2', '21,00 EUR', '75,00 MAD']);
 
     const rows = page.querySelectorAll<HTMLTableRowElement>('tbody tr');
     expect(rows).toHaveLength(10);
