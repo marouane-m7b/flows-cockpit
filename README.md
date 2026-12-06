@@ -1,5 +1,9 @@
 # FlowsCockpit
 
+## Anomaly table preview
+
+![Financial anomaly table showing all 10 records and highlighting critical severity](docs/anomaly-table.png)
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
 
 ## Development server
